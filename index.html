@@ -1,0 +1,589 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Paused (Type)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,300..800&family=IBM+Plex+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE  — 조용한 독립잡지. 여백이 많고, 작은 주석이 정확하다.
+   IDEA   — 아카이브의 단위는 사진이 아니라 "내가 본 자리(focus)". 화면이 그 시선을 재연한다.
+   PICTURE— 외곽선으로 쪼갠 PAUSED (TYPE) + 원형 돋보기 크롭 + Context→Detail 줌.
+   COLOUR — 종이 / 잉크 / 벽돌 빨강 하나. 빨강은 오직 '발견 지점'에만.
+   LAYOUT — 12칼럼 위 6개 배치 패턴을 순환 → 비대칭이지만 필터 후에도 재정렬. */
+:root{color-scheme:light dark;
+  --bg:light-dark(#f6f6f3,#141311);--ink:light-dark(#151515,#ebe7df);
+  --mute:light-dark(#6b675f,#9a958b);--line:light-dark(#dcdcd7,#2e2c28);
+  --red:light-dark(#a8261b,#e4533e);
+  --disp:'Archivo',system-ui,sans-serif;--txt:'IBM Plex Sans KR','Apple SD Gothic Neo','Malgun Gothic',sans-serif}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.6 var(--txt);overflow-x:clip}
+button{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--red);outline-offset:3px}
+
+/* ---------- Landing ---------- */
+.hero{position:relative;min-height:max(100svh,640px);overflow:hidden;border-bottom:1px solid var(--line)}
+.meta{position:absolute;top:18px;left:5vw;right:5vw;display:flex;justify-content:space-between;gap:16px;font-size:12px;color:var(--mute)}
+.w{position:absolute;left:var(--l);top:var(--t);margin:0;font:700 clamp(84px,15vw,240px)/.82 var(--disp);font-stretch:112%;
+  color:transparent;-webkit-text-stroke:1.2px var(--ink);letter-spacing:-.02em;white-space:nowrap;pointer-events:none}
+.ob{position:absolute;left:var(--l);top:var(--t);z-index:2}
+.orb{display:block;position:relative;width:clamp(58px,8vw,118px);aspect-ratio:1;border-radius:50%;overflow:hidden;border:0;padding:0;background:#000;cursor:pointer;transition:transform .4s cubic-bezier(.2,.8,.2,1)}
+.orb:hover{transform:scale(1.12)}
+.orb img,.loupe img,.sq img{position:absolute;max-width:none;height:auto}
+.ob small{position:absolute;left:100%;top:-6px;margin-left:6px;font-size:11px;color:var(--mute)}
+.intro{position:absolute;left:5vw;bottom:6vh;max-width:min(420px,88vw);z-index:3}
+.tg{font:500 clamp(22px,2.4vw,30px)/1.15 var(--disp);margin:0 0 14px}
+.intro p{margin:0 0 18px;font-size:15px}
+.go{color:var(--ink);font-size:13px;text-decoration:none;border-bottom:1px solid var(--red);padding-bottom:2px}
+.side{position:absolute;right:5vw;bottom:6vh;text-align:right;font-size:12px;line-height:1.75;color:var(--mute)}
+
+.hero{display:flex;flex-direction:column;justify-content:center;padding:12vh 5vw 26vh}
+.bgt{position:absolute;inset:0;z-index:0;pointer-events:none;overflow:hidden}
+.bgt span{position:absolute;left:var(--l);top:var(--t);font:300 clamp(150px,24vw,420px)/.8 var(--disp);font-stretch:100%;letter-spacing:-.03em;color:transparent;-webkit-text-stroke:1px var(--red);opacity:.2;white-space:nowrap}
+@media(max-width:600px){.bgt span{left:var(--ml);top:var(--mt);font-size:38vw}}
+.ttl{position:relative;z-index:1;margin:0;font:600 clamp(56px,10.5vw,190px)/1 var(--disp);font-stretch:100%;letter-spacing:-.045em;display:flex;flex-direction:column;gap:.2em}
+.ln{display:flex;align-items:flex-end;white-space:nowrap}
+.l2{margin-left:1.5em}.l3{margin-left:3em;flex-wrap:wrap;row-gap:12px}
+.tile{position:relative;flex:none;width:.84em;height:.84em;margin:0 .07em .03em;padding:0;border:0;background:#000;cursor:pointer;font-size:inherit}
+.tile .tw{position:absolute;inset:0;overflow:hidden}
+.tile img{position:absolute;max-width:none;height:auto;transition:width .7s cubic-bezier(.65,0,.2,1),left .7s cubic-bezier(.65,0,.2,1),top .7s cubic-bezier(.65,0,.2,1)}
+.tile .cap{position:absolute;top:100%;left:50%;transform:translateX(-50%);margin-top:10px;font:500 13px/1 var(--txt);letter-spacing:0;color:var(--red);white-space:nowrap}
+.tile .lbl{position:absolute;left:50%;top:50%;width:9px;height:9px;border-radius:50%;background:var(--red);transform:translate(-50%,-50%);opacity:0;transition:opacity .3s}
+.tile:hover .lbl,.tile:focus-visible .lbl,.tile.wait .lbl{opacity:1}
+.rdot{flex:none;width:.13em;height:.13em;border-radius:50%;background:var(--red);margin:0 0 .09em .06em}
+.sub{align-self:flex-end;margin:0 0 .2em .5em;font:500 clamp(15px,1.5vw,24px)/1.2 var(--txt);letter-spacing:0;white-space:nowrap}
+.hero .intro p{font-size:15px}
+.ln{transition:opacity .9s cubic-bezier(.2,.8,.2,1),transform .9s cubic-bezier(.2,.8,.2,1),translate .5s cubic-bezier(.2,.8,.2,1)}
+.ln:nth-child(2){transition-delay:.12s,.12s,0s}.ln:nth-child(3){transition-delay:.24s,.24s,0s}
+.bgt span{transition:opacity 1.6s ease .3s}
+
+.hero .intro,.hero .side,.hero .meta{transition:opacity 1s ease .9s}
+.hero.pre .ln{opacity:0;transform:translateY(.3em)}
+.hero.pre .bgt span,.hero.pre .intro,.hero.pre .side,.hero.pre .meta{opacity:0}
+.tile .cap{transition:opacity .5s}
+.tile.wait .cap{opacity:0}
+.tile.blink .lbl{animation:pulse 1s ease-out infinite}
+@media(max-width:600px){.l2{margin-left:.7em}.l3{margin-left:1.4em}.hero{padding-bottom:30vh}.sub{flex-basis:100%;margin:6px 0 0}}
+
+/* ---------- Filter bar ---------- */
+.bar{position:sticky;top:0;z-index:10;display:flex;align-items:center;gap:8px 28px;padding:4px 5vw;
+  background:color-mix(in srgb,var(--bg) 90%,transparent);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+.brand{flex:none;background:none;border:0;padding:12px 0;font:700 13px var(--disp);font-stretch:125%;cursor:pointer;white-space:nowrap}
+.f{flex:1 1 0;display:flex;gap:4px 18px;overflow-x:auto;scrollbar-width:none;mask-image:linear-gradient(90deg,#000 calc(100% - 40px),transparent)}
+.f button{flex:none;background:none;border:0;padding:12px 2px;min-height:44px;color:var(--mute);cursor:pointer;font-size:13px;white-space:nowrap}
+.f button:hover{color:var(--ink)}
+.f button.on{color:var(--ink)}
+.f button.on::before{content:"";display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--red);margin-right:7px;vertical-align:2px}
+.f sup{font-size:10px;margin-left:3px}
+.ico{width:18px;height:14px;margin-right:6px;vertical-align:-2px;fill:none;stroke:currentColor;stroke-width:1.4;stroke-linecap:round;stroke-linejoin:round}
+.f button.on .ico{stroke:var(--red)}
+#bgw i{display:inline-block;font-style:normal;transition:transform .6s cubic-bezier(.2,.8,.2,1)}
+#bgw.bg-expanded{font-stretch:125%;letter-spacing:.22em}
+#bgw.bg-condensed{font-stretch:62%;letter-spacing:-.03em}
+#bgw.bg-angular{transform:translateY(-50%) skewX(-16deg)}
+#bgw.bg-connected{letter-spacing:-.16em}
+#bgw.bg-overlapped{letter-spacing:-.3em}
+#bgw.bg-decorative{font-weight:300;letter-spacing:.06em}
+#bgw.bg-decorative i:nth-child(odd){color:color-mix(in srgb,var(--red) 18%,transparent)}
+.an{margin-top:-6px}
+.an dd{color:var(--ink)}
+.tags button span{color:var(--mute);margin-left:2px}
+
+/* ---------- Archive ---------- */
+.arch{position:relative;padding:5vh 5vw 22vh}
+.bgw{position:sticky;top:42vh;height:0;z-index:0;pointer-events:none}
+.bgw span{display:block;transform:translateY(-50%);font:800 clamp(72px,17vw,260px)/.85 var(--disp);font-stretch:125%;
+  color:transparent;-webkit-text-stroke:1px var(--mute);opacity:.3;white-space:nowrap;transition:opacity .3s}
+.lead{position:relative;z-index:1;font-size:12px;color:var(--mute);margin:0 0 8vh}
+.grid{position:relative;z-index:1;display:grid;grid-template-columns:repeat(12,minmax(0,1fr));column-gap:2vw;row-gap:7vh;align-items:start}
+.card{position:relative;margin:0;grid-column:var(--c)/span var(--s);margin-top:var(--o);cursor:pointer;transition:opacity .35s}
+.card[data-p="0"]{--c:2;--s:5;--o:0}
+.card[data-p="1"]{--c:9;--s:3;--o:16vh}
+.card[data-p="2"]{--c:1;--s:3;--o:2vh}
+.card[data-p="3"]{--c:6;--s:4;--o:10vh}
+.card[data-p="4"]{--c:4;--s:6;--o:0}
+.card[data-p="5"]{--c:11;--s:2;--o:20vh}
+.grid:has(.card:hover) .card:not(:hover){opacity:.28}
+.card:hover,.card:focus-visible{z-index:4}
+.ph{position:relative}
+.ph>img{display:block;width:100%;height:auto}
+.loupe{position:absolute;width:max(120px,62%);aspect-ratio:1;border-radius:50%;overflow:hidden;background:#000;
+  border:1px solid var(--red);box-shadow:0 14px 40px rgba(0,0,0,.28);transform:translate(-50%,-50%) scale(.25);opacity:0;
+  transition:transform .5s cubic-bezier(.2,.8,.2,1),opacity .25s;pointer-events:none;z-index:2}
+.card:hover .loupe,.card:focus-visible .loupe{opacity:1;transform:translate(-50%,-50%) scale(1)}
+.dot,.fdot{position:absolute;width:9px;height:9px;border-radius:50%;background:var(--red);transform:translate(-50%,-50%);z-index:3;pointer-events:none}
+figcaption{display:flex;flex-wrap:wrap;gap:2px 10px;margin-top:10px;font-size:13px;color:var(--mute)}
+figcaption b{font-weight:500;color:var(--red)}
+figcaption span:first-of-type{color:var(--ink);font-weight:500}
+.card.in{animation:up .7s cubic-bezier(.2,.8,.2,1) both;animation-delay:var(--d)}
+@keyframes up{from{opacity:0;transform:translateY(28px)}}
+footer{padding:28px 5vw 40px;border-top:1px solid var(--line);font-size:12px;color:var(--mute);display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px}
+
+/* ---------- Detail ---------- */
+.dt{position:fixed;inset:0;z-index:30;background:var(--bg);overflow-y:auto;opacity:0;transition:opacity .35s}
+.dt.open{opacity:1}
+.dh{position:sticky;top:0;z-index:2;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px 20px;padding:8px 5vw;background:var(--bg);border-bottom:1px solid var(--line);font-size:13px}
+.dh .ix{color:var(--red)}
+.tog{display:flex;border:1px solid var(--ink);border-radius:99px;padding:3px}
+.tog button{border:0;background:none;padding:8px 18px;min-height:38px;border-radius:99px;font-size:13px;cursor:pointer}
+.tog button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.nav{display:flex;gap:10px}
+.btn{background:none;border:0;padding:10px 4px;min-height:44px;cursor:pointer;font-size:13px}
+.btn:hover{color:var(--red)}
+.db{display:grid;grid-template-columns:minmax(0,7fr) minmax(0,4fr);gap:clamp(24px,4vw,64px);padding:clamp(20px,3vw,40px) 5vw 10vh;align-items:start}
+.stage{position:sticky;top:80px}
+.frame{position:relative;overflow:hidden;margin-inline:auto;width:min(100%,calc((100svh - 160px) * var(--a)));aspect-ratio:var(--a);background:#000;user-select:none;cursor:zoom-in}
+.frame[data-m=detail]{cursor:zoom-out}
+.zoom{position:absolute;inset:0;transform-origin:0 0;transition:transform 1.15s cubic-bezier(.65,0,.2,1)}
+.zoom img{display:block;width:100%;height:100%}
+.mark{position:absolute;border:1px solid var(--red);pointer-events:none;transition:opacity .35s}
+.fdot{animation:pulse 1.6s ease-out infinite;transition:opacity .35s}
+@keyframes pulse{0%{box-shadow:0 0 0 0 color-mix(in srgb,var(--red) 70%,transparent)}100%{box-shadow:0 0 0 18px transparent}}
+.frame[data-m=detail] .mark,.frame[data-m=detail] .fdot{opacity:0}
+.drag{position:absolute;border:1px dashed #fff;background:rgba(255,255,255,.14);pointer-events:none}
+.cap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:4px 16px;margin:10px 0 0;font-size:12px;color:var(--mute)}
+.info .k{margin:0;font-size:12px;color:var(--red)}
+.info h2{font:700 clamp(56px,8.5vw,124px)/1 var(--txt);letter-spacing:-.03em;margin:.12em 0 .35em;word-break:keep-all}
+dl{display:grid;grid-template-columns:auto minmax(0,1fr);gap:6px 18px;margin:0 0 22px;padding-top:14px;border-top:1px solid var(--line);font-size:13px}
+dt{color:var(--mute)}dd{margin:0}
+.note{font:400 19px/1.5 var(--disp);letter-spacing:-.005em;margin:0 0 22px;max-width:30em;text-wrap:pretty}
+.tags button{border:1px solid var(--line);background:none;border-radius:99px;padding:8px 14px;min-height:38px;margin:0 6px 6px 0;font-size:12px;cursor:pointer}
+.tags button:hover{border-color:var(--red);color:var(--red)}
+.rel h3{font:500 12px var(--txt);color:var(--mute);margin:34px 0 10px}
+.relrow{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.rc{background:none;border:0;padding:0;text-align:left;cursor:pointer;font-size:11px;line-height:1.4}
+.sq{position:relative;display:block;aspect-ratio:1;overflow:hidden;background:#000;outline:1px solid var(--line)}
+.rc.self .sq{outline:1.5px solid var(--red)}
+.rc:hover .sq{outline-color:var(--ink)}
+.rc>span:last-child{display:block;margin-top:6px;color:var(--mute)}
+.rc b{font-weight:500;color:var(--ink)}
+.dev{margin-top:28px;padding:12px;border:1px dashed var(--line);font-size:12px}
+.dev code{display:block;margin:6px 0 8px;font-size:12px;overflow-wrap:anywhere}
+.dev button{border:1px solid var(--ink);background:none;padding:6px 12px;cursor:pointer;font-size:12px}
+
+@media(max-width:900px){
+  .grid{grid-template-columns:repeat(6,minmax(0,1fr))}
+  .card[data-p="0"]{--c:1;--s:4;--o:0}.card[data-p="1"]{--c:5;--s:2;--o:12vh}
+  .card[data-p="2"]{--c:1;--s:3;--o:2vh}.card[data-p="3"]{--c:4;--s:3;--o:10vh}
+  .card[data-p="4"]{--c:2;--s:5;--o:0}.card[data-p="5"]{--c:1;--s:2;--o:2vh}
+  .db{grid-template-columns:minmax(0,1fr)}
+  .stage{position:static}
+  .frame{width:min(100%,calc(62svh * var(--a)))}
+}
+@media(max-width:600px){
+  .w{left:var(--ml);top:var(--mt)}
+  .ob{left:var(--ml);top:var(--mt)}
+  .side{display:none}
+  .meta span:last-child{display:none}
+  .grid{row-gap:9vh}
+  .card[data-p]{--o:0}
+  .card[data-p="0"],.card[data-p="4"]{--c:1;--s:6}
+  .card[data-p="1"],.card[data-p="5"]{--c:3;--s:4}
+  .card[data-p="2"]{--c:1;--s:5}.card[data-p="3"]{--c:2;--s:5}
+  .relrow{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+/* ---------- Cursor: 빨간 점 ---------- */
+html.cc,html.cc *{cursor:none!important}
+#cur{position:fixed;left:0;top:0;z-index:100;pointer-events:none;opacity:0;transition:opacity .2s}
+#cur.vis{opacity:1}
+#cur i{display:block;width:12px;height:12px;margin:-6px 0 0 -6px;border-radius:50%;background:var(--red);box-sizing:border-box;border:1.5px solid var(--red);
+  transition:width .25s cubic-bezier(.2,.8,.2,1),height .25s cubic-bezier(.2,.8,.2,1),margin .25s cubic-bezier(.2,.8,.2,1),background .2s,transform .15s}
+#cur.on i{width:42px;height:42px;margin:-21px 0 0 -21px;background:transparent}
+#cur.down i{transform:scale(.75)}
+@media(prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation:none!important;transition:none!important}
+}
+</style>
+</head>
+<body>
+
+<header class="hero" id="top">
+  <div class="meta"><span>@yeeyeji_2026portfolio</span><span>2026</span></div>
+  <div class="bgt" aria-hidden="true"><span style="--l:44%;--t:3%;--ml:30%;--mt:6%">20</span><span style="--l:10%;--t:30%;--ml:4%;--mt:26%">26,</span><span style="--l:56%;--t:38%;--ml:46%;--mt:40%">seo</span><span style="--l:28%;--t:62%;--ml:12%;--mt:58%">ul</span></div>
+  <h1 class="ttl" aria-label="Paused (Type)">
+    <span class="ln">PA<button class="tile" data-i="16"></button>USED</span>
+    <span class="ln l2">(<button class="tile" data-i="22"></button>TYPE</span>
+    <span class="ln l3"><button class="tile" data-i="6"></button>)<i class="rdot"></i><small class="sub">(An archive of found type)</small></span>
+  </h1>
+  <div class="intro">
+    <p>읽고 지나쳤던 글자 앞에 다시 멈춰 서는 아카이브</p>
+    <a class="go" href="#archive">아카이브 보기 ↓</a>
+  </div>
+  <div class="side" id="side"></div>
+</header>
+
+<nav class="bar" aria-label="관찰 언어로 거르기">
+  <button class="brand" id="brand">PAUSED (TYPE)</button>
+  <div class="f" id="filters"></div>
+</nav>
+
+<main class="arch" id="archive">
+  <div class="bgw" aria-hidden="true"><span id="bgw">PAUSED</span></div>
+  <p class="lead">사진에 마우스를 올려 보세요. 빨간 점이 글자를 발견한 곳입니다.</p>
+  <div class="grid" id="grid"></div>
+</main>
+
+<footer>
+  <span>PAUSED (TYPE) — An archive of found type</span>
+  <span>모든 사진은 2026년 12월, 비 오는 날 필름으로 직접 찍었습니다.</span>
+</footer>
+
+<div class="dt" id="dt" role="dialog" aria-modal="true" aria-label="글자 자세히 보기" hidden>
+  <div class="dh">
+    <span class="ix" id="dIdx"></span>
+    <div class="tog" role="group" aria-label="보기 전환">
+      <button data-m="context" aria-pressed="true">Context</button>
+      <button data-m="detail" aria-pressed="false">Detail</button>
+    </div>
+    <div class="nav">
+      <button class="btn" id="prev">← 이전</button>
+      <button class="btn" id="next">다음 →</button>
+      <button class="btn" id="close">닫기 ✕</button>
+    </div>
+  </div>
+  <div class="db">
+    <div class="stage">
+      <div class="frame" id="frame" data-m="context">
+        <div class="zoom" id="zoom"><img id="dImg" alt=""></div>
+        <i class="mark" id="mark"></i><i class="fdot" id="fdot"></i>
+        <div class="drag" id="drag" hidden></div>
+      </div>
+      <p class="cap"><span id="capL"></span><span>사진을 클릭하면 확대 · ← → 다른 글자</span></p>
+    </div>
+    <aside class="info">
+      <p class="k" id="dK"></p>
+      <h2 id="dWord"></h2>
+      <dl>
+        <dt>장소</dt><dd id="dPlace"></dd>
+        <dt>발견</dt><dd id="dDate"></dd>
+        <dt>배율</dt><dd id="dScale"></dd>
+      </dl>
+      <dl class="an" id="dAn"></dl>
+      <p class="note" id="dNote" lang="en"></p>
+      <div class="tags" id="dTags"></div>
+      <section class="rel">
+        <h3>비슷한 글자들</h3>
+        <div class="relrow" id="rel"></div>
+      </section>
+      <div class="dev" id="dev" hidden>
+        <span>focus 좌표 (개발용 · Shift+드래그)</span>
+        <code id="devCode"></code>
+        <button id="devCopy">복사</button>
+      </div>
+    </aside>
+  </div>
+</div>
+
+<div id="cur" aria-hidden="true"><i></i></div>
+<script>
+{
+/* ============ 1. 데이터 ============
+   실제 사진으로 바꿀 때: src에 이미지 경로("img/01.jpg"), w/h에 원본 픽셀 크기,
+   focus에 "내가 본 자리"를 0~1 비율로 넣으면 된다. (상세 화면에서 Shift+드래그로 측정) */
+const TAGS={
+  curved:['곡선형','CURVED'], angular:['각진','ANGULAR'], condensed:['좁은 비례','CONDENSED'], expanded:['넓은 비례','EXPANDED'],
+  connected:['연결형','CONNECTED'], irregular:['비정형','IRREGULAR'], overlapped:['중첩형','OVERLAPPED'], decorative:['장식형','DECORATIVE']
+};
+// 필터 아이콘: 각 조형 특징을 선 하나로 그린 스케치
+const ICON={
+  curved:'<path d="M1 10C4 1 8 1 9 7s5 6 8-3"/>', angular:'<path d="M1 12 5 3l4 9 4-9 4 9"/>',
+  condensed:'<path d="M6 2v10M9 2v10M12 2v10"/>', expanded:'<path d="M1 7h3M8 7h3M15 7h2"/>',
+  connected:'<path d="M1 9c2-7 4-7 5 0s3 7 5 0 3-7 6 0"/>', irregular:'<path d="M2 11 4 4M8 12l2-6M13 10l3-7"/>',
+  overlapped:'<circle cx="7" cy="7" r="4.5"/><circle cx="11" cy="7" r="4.5"/>', decorative:'<path d="M9 1l3 4-3 4-3-4z"/><circle cx="3" cy="11" r="1"/><circle cx="15" cy="11" r="1"/>'
+};
+const ico=t=>`<svg class="ico" viewBox="0 0 18 14" aria-hidden="true">${ICON[t]}</svg>`;
+// 2026.12.16, 비 오는 날 필름(ISO 200)으로 촬영. place: "스팟 · 대상", addr: 법정동(상세 화면에 표시)
+const E=[
+  {src:"02.jpg",w:2000,h:1326,word:"유일인쇄",place:"을지로 · 인쇄소 간판",addr:"중구 충무로3가",date:"2026.12.16",tags:["angular"],an:["굵고 균일한 획", "촘촘함", "매끈함, 빛바램", "아크릴 간판"],focus:{x:0.12,y:0.15,w:0.74,h:0.27},
+   note:"One name, four times: once on the fascia, three times on the glass below. A print shop repeating itself."},
+  {src:"03.jpg",w:2000,h:1326,word:"HAP EULJI 을지",place:"을지로 · 돌출 간판",addr:"중구 초동",date:"2026.12.16",tags:["expanded"],an:["가늘고 균일한 획", "넓은 자간", "매끈함", "아크릴 돌출 간판"],focus:{x:0.23,y:0.17,w:0.36,h:0.45},
+   note:"Wide-tracked Latin capitals over two Hangul syllables. The rotated side panel keeps the same rhythm."},
+  {src:"05.jpg",w:2000,h:1326,word:"PAPER CRANE",place:"을지로 · 입간판",addr:"중구 초동",date:"2026.12.16",tags:["expanded", "decorative"],an:["가는 세리프", "넓은 자간", "빗물에 젖은 광택", "철제 입간판"],focus:{x:0.29,y:0.66,w:0.42,h:0.17},
+   note:"A thin serif on a black sandwich board, sharpened by rain."},
+  {src:"06.jpg",w:2000,h:1326,word:"BE.KIND",place:"을지로 · 가게 간판",addr:"중구 초동",date:"2026.12.16",tags:["condensed"],an:["굵은 획", "촘촘함", "매끈함", "조명 간판"],focus:{x:0.2,y:0.34,w:0.55,h:0.32},
+   note:"Condensed red capitals; the full stop swells into a dot that outranks the letters."},
+  {src:"07.jpg",w:2000,h:1326,word:"philosophy lounge",place:"을지로 · 라운지 포스터",addr:"중구 초동",date:"2026.12.16",tags:["irregular"],an:["가는 손 선", "불규칙", "매끈함", "인쇄 포스터"],focus:{x:0.34,y:0.12,w:0.32,h:0.22},
+   note:"Upper and lower case drawn freehand, mixing at will. No ruler involved."},
+  {src:"08.jpg",w:2000,h:1326,word:"제주상회",place:"을지로 · 네온 간판",addr:"중구 충무로3가",date:"2026.12.16",tags:["curved", "connected", "overlapped"],an:["균일한 관 굵기", "촘촘함", "빛, 반사", "네온관"],focus:{x:0.2,y:0.17,w:0.52,h:0.31},
+   note:"Bent neon tubing rounds every terminal. The first red seen through the rain."},
+  {src:"09.jpg",w:2000,h:1326,word:"세탁",place:"해방촌 · 세탁소 유리문",addr:"용산구 용산동2가",date:"2026.12.16",tags:["angular", "irregular"],an:["굵기 대비가 큼", "넓음", "오려낸 가장자리", "시트지"],focus:{x:0.28,y:0.36,w:0.32,h:0.25},
+   note:"Yellow vinyl, cut by hand. Above it, DRY CLEANING curves into an arch."},
+  {src:"10.jpg",w:2000,h:1326,word:"o'pato",place:"해방촌 · 벽면 조명 간판",addr:"용산구 용산동2가",date:"2026.12.16",tags:["curved", "condensed"],an:["굵고 둥근 획", "촘촘함", "벽돌 위 페인트", "페인트"],focus:{x:0.46,y:0.4,w:0.16,h:0.14},
+   note:"A single lamp on brick. At this size, the light does the work of the letters."},
+  {src:"11.jpg",w:2000,h:1326,word:"해방촌오거리",place:"해방촌 · 바닥 동판",addr:"용산구 용산동2가",date:"2026.12.16",tags:["curved"],an:["얕은 양각", "고름", "밟혀서 닳음", "동판"],focus:{x:0.25,y:0.2,w:0.36,h:0.15},
+   note:"Brass lettering worn smooth by footsteps. A map set underfoot."},
+  {src:"12.jpg",w:2000,h:1326,word:"MOON SHINE",place:"해방촌 · 이발소 간판",addr:"용산구 용산동2가",date:"2026.12.16",tags:["curved", "decorative"],an:["가는 획", "원을 따라 배치", "바랜 색", "원형 간판"],focus:{x:0.21,y:0.22,w:0.38,h:0.54},
+   note:"Letters bent around a circular badge, faded to the colours of an old barber's pole."},
+  {src:"13.jpg",w:2000,h:1326,word:"DIALOGUE",place:"해방촌 · 철문 그림",addr:"용산구 용산동2가",date:"2026.12.16",tags:["condensed", "irregular", "decorative"],an:["굵기가 흔들림", "촘촘함", "붓 자국", "철문 위 페인트"],focus:{x:0.37,y:0.4,w:0.29,h:0.18},
+   note:"Hand-painted condensed capitals above a cocktail glass; no two strokes share a weight."},
+  {src:"14.jpg",w:2000,h:1326,word:"NOIDSEOUL",place:"해방촌 · 흰 벽 사인",addr:"용산구 용산동2가",date:"2026.12.16",tags:["expanded"],an:["가는 획", "넓은 자간", "매끈함", "시트지"],focus:{x:0.32,y:0.36,w:0.4,h:0.26},
+   note:"Small type centred on a white wall. The margin makes it larger than it is."},
+  {src:"15.jpg",w:2000,h:1326,word:"ILLUSTRATION BY",place:"해방촌 · 코카콜라 벽화",addr:"용산구 용산동2가",date:"2026.12.16",tags:["irregular"],an:["굵기가 고르지 않음", "불규칙", "붓 자국", "벽화 페인트"],focus:{x:0.24,y:0.6,w:0.24,h:0.13},
+   note:"A credit line hidden inside a mural, painted as part of the picture."},
+  {src:"16.jpg",w:2000,h:1326,word:"BUGI",place:"해방촌 · 바 간판",addr:"용산구 용산동2가",date:"2026.12.16",tags:["curved", "decorative"],an:["굵은 획", "촘촘함", "매끈함", "철제 간판"],focus:{x:0.3,y:0.28,w:0.4,h:0.42},
+   note:"The word fills a turtle's shell; letter and image share one outline."},
+  {src:"17.jpg",w:2000,h:1326,word:"RANKE",place:"해방촌 · 돌출 문자",addr:"용산구 용산동2가",date:"2026.12.16",tags:["irregular"],an:["둥글고 두꺼운 획", "불규칙", "입체, 그림자", "입체 문자"],focus:{x:0.38,y:0.4,w:0.22,h:0.22},
+   note:"Raised letters at uneven heights. Their shadows set a second line of type."},
+  {src:"18.jpg",w:2000,h:1326,word:"해방촌 1945",place:"해방촌 · 동네 안내판",addr:"용산구 용산동2가",date:"2026.12.16",tags:["expanded"],an:["굵은 획", "보통", "매끈함", "안내판"],focus:{x:0.21,y:0.24,w:0.6,h:0.3},
+   note:"Heavy Latin and Hangul at equal weight; the numerals give the neighbourhood its age."},
+  {src:"19.jpg",w:2000,h:1326,word:"mediums",place:"이태원 · 네온 간판",addr:"용산구 이태원2동",date:"2026.12.16",tags:["curved", "connected"],an:["균일한 관 굵기", "이어짐", "빛", "네온관"],focus:{x:0.2,y:0.36,w:0.52,h:0.22},
+   note:"One continuous run of neon writes the whole word in script."},
+  {src:"20.jpg",w:2000,h:1326,word:"WES",place:"이태원 · 노란 간판",addr:"용산구 이태원2동",date:"2026.12.16",tags:["angular", "expanded", "decorative"],an:["굵기 대비", "넓고 기울어짐", "매끈함", "페인트 간판"],focus:{x:0.44,y:0.14,w:0.38,h:0.22},
+   note:"Slanted, wide letters framed by a painted zigzag. The whole façade reads as type."},
+  {src:"21.jpg",w:2000,h:1326,word:"LONER",place:"이태원 · 라이트박스",addr:"용산구 이태원2동",date:"2026.12.16",tags:["condensed", "overlapped"],an:["아주 굵은 획", "겹칠 만큼 촘촘함", "역광 실루엣", "라이트박스"],focus:{x:0.45,y:0.4,w:0.3,h:0.3},
+   note:"Backlit until the letters turn to silhouettes, heavy enough to touch."},
+  {src:"22.jpg",w:2000,h:1326,word:"기록하는 사람들",place:"용리단길 · 건물 유리창",addr:"용산구 한강로2가",date:"2026.12.16",tags:["expanded"],an:["균일한 획", "넓은 자간", "유리 반사", "유리창 시트지"],focus:{x:0.26,y:0.71,w:0.2,h:0.15},
+   note:"Widely spaced Hangul on window glass: 'people who record'."},
+  {src:"23.jpg",w:2000,h:1326,word:"SZIMPATIKUS",place:"용리단길 · 포스터",addr:"용산구 한강로2가",date:"2026.12.16",tags:["condensed", "angular", "overlapped"],an:["굵은 획", "촘촘함", "인쇄 망점", "인쇄 포스터"],focus:{x:0.34,y:0.08,w:0.41,h:0.9},
+   note:"A word cut into lines and stacked, with images wedged between the letters."},
+  {src:"24.jpg",w:2000,h:1326,word:"가루실비",place:"용리단길 · 가게 간판",addr:"용산구 한강로2가",date:"2026.12.16",tags:["curved"],an:["균일한 획", "보통", "매끈함", "아크릴 간판"],focus:{x:0.33,y:0.42,w:0.47,h:0.2},
+   note:"Neat Hangul on a rounded plaque; the small drawing beside it explains the name."},
+  {src:"25.jpg",w:2000,h:1326,word:"고려페인트",place:"삼각지 · 페인트 가게",addr:"용산구 한강로1가",date:"2026.12.16",tags:["condensed", "angular"],an:["굵은 획", "촘촘함", "빛바랜 판", "페인트 간판"],focus:{x:0.2,y:0.36,w:0.62,h:0.33},
+   note:"Square white Hangul on a faded board. A paint shop with the most worn sign on the street."},
+  {src:"26.jpg",w:2000,h:1326,word:"EARD",place:"삼각지 · 카페 간판",addr:"용산구 한강로1가",date:"2026.12.16",tags:["connected", "overlapped"],an:["굵은 획", "서로 맞붙음", "매끈함", "아크릴 간판"],focus:{x:0.24,y:0.28,w:0.4,h:0.27},
+   note:"A and R lean into each other until they read as one shape."},
+  {src:"27.jpg",w:2000,h:1326,word:"ATTC",place:"삼각지 · 녹슨 차단봉",addr:"용산구 한강로1가",date:"2026.12.16",tags:["condensed"],an:["굵은 획", "촘촘함", "녹, 얼룩", "녹슨 철판"],focus:{x:0.32,y:0.34,w:0.38,h:0.47},
+   note:"A tin plate hanging from a rusted barrier. The rust says more than the letters."},
+  {src:"28.jpg",w:2000,h:1326,word:"void",place:"삼각지 · 건물 외벽",addr:"용산구 한강로1가",date:"2026.12.16",tags:["curved"],an:["굵고 둥근 획", "보통", "매끈함", "입체 문자"],focus:{x:0.57,y:0.4,w:0.19,h:0.18},
+   note:"A small lowercase word on a brick façade, living up to its name."},
+  {src:"29.jpg",w:2000,h:1326,word:"heeviside",place:"삼각지 · 가게 간판",addr:"용산구 한강로1가",date:"2026.12.16",tags:["connected", "curved"],an:["외곽선만 남은 획", "이어짐", "입체, 조명", "입체 네온"],focus:{x:0.34,y:0.3,w:0.4,h:0.37},
+   note:"Outline script floating off the brick, lit from within."},
+  {src:"30.jpg",w:2000,h:1326,word:"삼각지미술거리",place:"삼각지 · 바닥 그림",addr:"용산구 한강로1가",date:"2026.12.16",tags:["irregular", "overlapped"],an:["굵기가 불규칙", "불규칙", "벗겨짐", "바닥 페인트"],focus:{x:0.02,y:0.3,w:0.95,h:0.26},
+   note:"Painted letters, half erased. The missing parts belong to the form."},
+  {src:"31.jpg",w:2000,h:1326,word:"잠연",place:"삼각지 · 벽돌 건물",addr:"용산구 한강로1가",date:"2026.12.16",tags:["irregular", "decorative"],an:["붓 획의 대비", "보통", "매끈함", "입체 문자"],focus:{x:0.33,y:0.32,w:0.33,h:0.3},
+   note:"Two brush-shaped syllables beside a diamond emblem, set exactly to the brick joints."},
+  {src:"32.jpg",w:2000,h:1326,word:"스타빌딩",place:"삼각지 · 건물 이름",addr:"용산구 한강로1가",date:"2026.12.16",tags:["expanded"],an:["균일한 획", "아주 넓음", "금속 광택, 때", "금속 문자"],focus:{x:0.21,y:0.57,w:0.46,h:0.24},
+   note:"Metal letters mounted one by one, widely spaced on wet concrete."},
+  {src:"33.jpg",w:2000,h:1326,word:"삼각지",place:"삼각지 · 지하철역",addr:"용산구 한강대로 · 4호선 삼각지역",date:"2026.12.16",tags:["expanded"],an:["균일한 획", "보통", "매끈함", "역 이름판"],focus:{x:0.35,y:0.36,w:0.48,h:0.22},
+   note:"One station, four scripts: Hangul, Latin, Hanja and Japanese on a single sign."},
+  {src:"34.jpg",w:2000,h:1326,word:"구세군",place:"서울역 · 자선냄비 표지",addr:"중구 봉래동2가",date:"2026.12.16",tags:["condensed", "curved"],an:["굵기 대비", "세로로 쌓음", "광택", "플라스틱 방패"],focus:{x:0.37,y:0.1,w:0.28,h:0.77},
+   note:"Three syllables stacked on a red shield. Seoul Station in December."},
+  {src:"35.jpg",w:2000,h:1326,word:"대피소",place:"서울역 · 안내 표지",addr:"중구 봉래동2가",date:"2026.12.16",tags:["angular"],an:["굵고 각진 획", "촘촘함", "매끈함", "안내 표지"],focus:{x:0.36,y:0.58,w:0.28,h:0.22},
+   note:"Bold, squared Hangul above SHELTER. Type built to be read in a hurry."},
+  {src:"36.jpg",w:2000,h:1326,word:"열차 출발 안내",place:"서울역 · 전광판",addr:"중구 봉래동2가",date:"2026.12.16",tags:["angular", "condensed"],an:["점으로 된 획", "촘촘함", "빛", "LED 전광판"],focus:{x:0.23,y:0.29,w:0.63,h:0.37},
+   note:"Letters made of dots, changing line by line. The only type here that will not stay still."},
+  {src:"37.jpg",w:2000,h:1326,word:"나오는 곳",place:"서울역 · 출구 표지",addr:"중구 봉래동2가",date:"2026.12.16",tags:["angular"],an:["굵은 획", "보통", "빛", "라이트박스"],focus:{x:0.6,y:0.38,w:0.27,h:0.25},
+   note:"Yellow lightbox, black Hangul, Exit beneath. The last frame of the roll."}
+];
+
+/* ============ 2. 도구 ============ */
+const $=id=>document.getElementById(id);
+const pad=n=>String(n).padStart(2,'0');
+const cx=e=>(e.focus.x+e.focus.w/2)*100, cy=e=>(e.focus.y+e.focus.h/2)*100;
+// 상자(가로/세로 비율 B) 안에 focus 영역이 꽉 차도록 이미지를 배치
+function fit(img,e,B=1,k=.95){
+  const f=e.focus,A=e.w/e.h,R=Math.min(1/f.w,A/(B*f.h))*k;
+  img.style.width=R*100+'%';
+  img.style.left=(.5-(f.x+f.w/2)*R)*100+'%';
+  img.style.top=(.5-(f.y+f.h/2)*R/A*B)*100+'%';
+}
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+/* ============ 3. 랜딩 ============ */
+// 제목 속 타일: 평소엔 글자 확대, 올리면 원본 사진(맥락)으로 물러난다
+function fitFull(img,e){const A=e.w/e.h,R=Math.min(1,A);img.style.width=R*100+'%';img.style.left=(1-R)/2*100+'%';img.style.top=(1-R/A)/2*100+'%'}
+const tiles=[...document.querySelectorAll('.tile')];
+function ctx(t){const e=E[+t.dataset.i],A=e.w/e.h,R=Math.min(1,A),l=t.querySelector('.lbl');fitFull(t.querySelector('img'),e);
+  l.hidden=false;l.style.left=((1-R)/2+R*cx(e)/100)*100+'%';l.style.top=((1-R/A)/2+R/A*cy(e)/100)*100+'%'}
+function crop(t){fit(t.querySelector('img'),E[+t.dataset.i],1,1.02);t.querySelector('.lbl').hidden=true}
+tiles.forEach(t=>{
+  const i=+t.dataset.i,e=E[i];
+  t.setAttribute('aria-label',`(${pad(i+1)}) ${e.word} 보기`);
+  t.innerHTML=`<span class="tw"><img src="${e.src}" alt=""><i class="lbl"></i></span><span class="cap">(${pad(i+1)})</span>`;
+  crop(t);
+  t.onmouseenter=t.onfocus=()=>{if(!t.classList.contains('wait'))ctx(t)};
+  t.onmouseleave=t.onblur=()=>{if(!t.classList.contains('wait'))crop(t)};
+  t.onclick=()=>open(i);
+});
+
+/* 랜딩 인트로: 제목이 올라오고, 타일은 원본 사진으로 시작했다가
+   빨간 점이 깜빡인 뒤 하나씩 글자로 줌인한다 — 지나치다 멈춰 서는 순간 */
+const hero=$('top');
+if(!reduce){
+  hero.classList.add('pre');
+  tiles.forEach(t=>{t.classList.add('wait');const im=t.querySelector('img');im.style.transition='none';ctx(t);void im.offsetWidth;im.style.transition=''});
+  requestAnimationFrame(()=>requestAnimationFrame(()=>hero.classList.remove('pre')));
+  tiles.forEach((t,k)=>{
+    setTimeout(()=>t.classList.add('blink'),1100+k*650);
+    setTimeout(()=>{crop(t);t.classList.remove('wait','blink');t.classList.add('done')},1700+k*650);
+  });
+  // 제목: 줄 단위(PAUSED / (TYPE / ))로 묶어서 커서가 다가가면 함께 슬쩍 피한다.
+  // 사진 타일 위에서는 멈춰서 클릭하기 쉽게 둔다. 배경 글자는 그대로.
+  const ttl=document.querySelector('.ttl'),lns=[...ttl.querySelectorAll('.ln')];
+  let mx=-9999,my=-9999,raf=0;
+  const dodge=()=>{raf=0;const T=ttl.getBoundingClientRect(),Rr=Math.max(220,innerWidth*.2);
+    lns.forEach(l=>{const bx=T.left+l.offsetLeft+l.offsetWidth/2,by=T.top+l.offsetTop+l.offsetHeight/2;
+      // 긴 줄도 자연스럽게: 가로는 줄의 양 끝 사이에서 가장 가까운 점까지의 거리로 계산
+      const nx=Math.max(T.left+l.offsetLeft,Math.min(mx,T.left+l.offsetLeft+l.offsetWidth));
+      const vx=(nx-mx)||(bx-mx)*.001,vy=by-my,d=Math.hypot(vx,vy);
+      const k=d<Rr?(1-d/Rr)**2*Rr*.22/(d||1):0;
+      l.style.translate=k?`${vx*k}px ${vy*k}px`:''});
+  };
+  const ask=()=>{if(!raf)raf=requestAnimationFrame(dodge)};
+  if(matchMedia('(pointer:fine)').matches){
+    hero.addEventListener('pointermove',ev=>{if(ev.target.closest('.tile')){mx=my=-9999}else{mx=ev.clientX;my=ev.clientY}ask()});
+    hero.addEventListener('pointerleave',()=>{mx=my=-9999;ask()});
+  }
+}else tiles.forEach(t=>t.classList.add('done'));
+$('side').innerHTML=`(${pad(E.length)}) 글자<br>(${pad(Object.keys(TAGS).length)}) 분류<br>서울, 2026 겨울`;
+
+/* ============ 4. 아카이브 + 필터 ============ */
+let filt='all';
+const grid=$('grid');
+grid.innerHTML=E.map((e,i)=>`<figure class="card" data-i="${i}" tabindex="0" role="button" aria-label="(${pad(i+1)}) ${e.word} 자세히 보기">
+  <div class="ph"><img src="${e.src}" alt="${e.word} — ${e.place}" width="${e.w}" height="${e.h}" loading="lazy">
+  <span class="loupe" style="left:${cx(e)}%;top:${cy(e)}%"><img src="${e.src}" alt=""></span>
+  <i class="dot" style="left:${cx(e)}%;top:${cy(e)}%"></i></div>
+  <figcaption><b>(${pad(i+1)})</b><span>${e.word}</span><span>${e.place}</span></figcaption></figure>`).join('');
+const cards=[...grid.children];
+cards.forEach((c,i)=>{
+  fit(c.querySelector('.loupe img'),E[i]);
+  c.onclick=()=>open(i);
+  c.onkeydown=ev=>{if(ev.key==='Enter'||ev.key===' '){ev.preventDefault();open(i)}};
+});
+const count=t=>t==='all'?E.length:E.filter(e=>e.tags.includes(t)).length;
+function drawFilters(){
+  $('filters').innerHTML=[['all','전체'],...Object.entries(TAGS).map(([k,v])=>[k,v[0]])]
+    .map(([k,l])=>`<button data-t="${k}" class="${k===filt?'on':''}" aria-pressed="${k===filt}">${k==='all'?'':ico(k)}${l}<sup>(${pad(count(k))})</sup></button>`).join('');
+}
+$('filters').onclick=ev=>{const b=ev.target.closest('button');if(b)setFilter(b.dataset.t)};
+const visible=()=>E.map((e,i)=>i).filter(i=>filt==='all'||E[i].tags.includes(filt));
+// 배경 단어: 고른 조형 특징대로 직접 조판된다 (EXPANDED는 넓게, CURVED는 물결로…)
+function drawBg(t){
+  const w=t==='all'?'PAUSED':TAGS[t][1],el=$('bgw');let r=7;const rnd=()=>(r=(r*9301+49297)%233280)/233280;
+  el.className='bg-'+t;
+  el.innerHTML=[...w].map((c,i)=>{let st='';
+    if(t==='curved')st=`transform:translateY(${Math.sin(i*.9)*.14}em) rotate(${Math.cos(i*.9)*8}deg)`;
+    if(t==='irregular')st=`transform:translateY(${(rnd()-.5)*.3}em) rotate(${(rnd()-.5)*26}deg) scale(${.8+rnd()*.4})`;
+    return `<i style="${st}">${c}</i>`}).join('');
+}
+function setFilter(t){
+  filt=t;drawFilters();
+  drawBg(t);
+  const vis=visible();
+  cards.forEach((c,i)=>{
+    const k=vis.indexOf(i);c.hidden=k<0;c.classList.remove('in');
+    if(k>=0){c.dataset.p=k%6;c.style.setProperty('--d',k*60+'ms');void c.offsetWidth;c.classList.add('in')}
+  });
+}
+$('brand').onclick=()=>scrollTo({top:0,behavior:reduce?'auto':'smooth'});
+setFilter('all');
+
+/* ============ 5. 상세: Context ↔ Detail ============ */
+const dt=$('dt'),frame=$('frame'),zoom=$('zoom'),drag=$('drag');
+let cur=0,timer=0,lastFocus=null;
+function setMode(m,instant){
+  clearTimeout(timer);
+  const f=E[cur].focus,s=Math.min(.88/f.w,.88/f.h);
+  if(instant)zoom.style.transition='none';
+  zoom.style.transform=m==='detail'
+    ?`translate(${(.5-s*(f.x+f.w/2))*100}%,${(.5-s*(f.y+f.h/2))*100}%) scale(${s})`
+    :'translate(0,0) scale(1)';
+  if(instant){void zoom.offsetWidth;zoom.style.transition=''}
+  frame.dataset.m=m;
+  dt.querySelectorAll('.tog button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.m===m));
+  $('dScale').textContent=m==='detail'?`${s.toFixed(1)}배`:'원본';
+  $('capL').textContent=m==='detail'?'Detail — 글자 확대':'Context — 사진 전체';
+}
+dt.querySelector('.tog').onclick=ev=>{const b=ev.target.closest('button');if(b)setMode(b.dataset.m)};
+
+function related(i){
+  const t=E[i].tags;
+  return E.map((e,j)=>({j,n:e.tags.filter(x=>t.includes(x)).length}))
+    .filter(o=>o.j!==i&&o.n>0).sort((a,b)=>b.n-a.n||Math.abs(a.j-i)-Math.abs(b.j-i)).slice(0,3).map(o=>o.j);
+}
+function render(i){
+  cur=i;const e=E[i],f=e.focus;
+  frame.style.setProperty('--a',e.w/e.h);
+  $('dImg').src=e.src;$('dImg').alt=`${e.word} — ${e.place}`;
+  Object.assign($('mark').style,{left:f.x*100+'%',top:f.y*100+'%',width:f.w*100+'%',height:f.h*100+'%'});
+  Object.assign($('fdot').style,{left:cx(e)+'%',top:cy(e)+'%'});
+  $('dIdx').textContent=`(${pad(i+1)}) / ${pad(E.length)}`;
+  $('dK').textContent=`(${pad(i+1)})`;
+  $('dWord').textContent=e.word;$('dPlace').textContent=e.addr?`${e.place.split(' · ')[0]} — ${e.addr}`:e.place;$('dDate').textContent=e.date;$('dNote').textContent=e.note;
+  $('dAn').innerHTML=['획','간격','질감','재질'].map((k,n)=>`<dt>${k}</dt><dd>${e.an[n]}</dd>`).join('');
+  $('dTags').innerHTML=e.tags.map(t=>`<button data-t="${t}">${ico(t)}${TAGS[t][1]} <span>${TAGS[t][0]}</span></button>`).join('');
+  const rel=[i,...related(i)];
+  $('rel').innerHTML=rel.map((j,k)=>`<button class="rc${k?'':' self'}" data-i="${j}"><span class="sq"><img src="${E[j].src}" alt=""></span><span><b>(${pad(j+1)}) ${E[j].word}</b><br>${k?E[j].tags.filter(t=>e.tags.includes(t)).map(t=>TAGS[t][0]).join(', '):'지금 보는 글자'}</span></button>`).join('');
+  $('rel').querySelectorAll('.rc').forEach(b=>{fit(b.querySelector('img'),E[+b.dataset.i]);if(!b.classList.contains('self'))b.onclick=()=>open(+b.dataset.i)});
+  drag.hidden=true;$('dev').hidden=true;
+  setMode('context',true);
+  dt.scrollTop=0;
+}
+$('dTags').onclick=ev=>{const b=ev.target.closest('button');if(!b)return;setFilter(b.dataset.t);close();
+  setTimeout(()=>$('archive').scrollIntoView({behavior:reduce?'auto':'smooth'}),50)};
+
+function open(i){location.hash='entry-'+pad(i+1)}
+function close(){location.hash='list'}
+function show(i){
+  if(dt.hidden){lastFocus=document.activeElement;dt.hidden=false;document.body.style.overflow='hidden';
+    requestAnimationFrame(()=>dt.classList.add('open'))}
+  render(i);$('close').focus({preventScroll:true});
+}
+function hide(){
+  if(dt.hidden)return;clearTimeout(timer);
+  dt.classList.remove('open');document.body.style.overflow='';
+  setTimeout(()=>{dt.hidden=true},reduce?0:350);
+  if(lastFocus&&lastFocus.focus)lastFocus.focus({preventScroll:true});
+}
+function step(d){const v=visible(),list=v.includes(cur)?v:E.map((e,i)=>i);const p=list.indexOf(cur);open(list[(p+d+list.length)%list.length])}
+$('close').onclick=close;$('prev').onclick=()=>step(-1);$('next').onclick=()=>step(1);
+document.addEventListener('keydown',ev=>{
+  if(dt.hidden)return;
+  if(ev.key==='Escape')close();
+  else if(ev.key==='ArrowLeft')step(-1);
+  else if(ev.key==='ArrowRight')step(1);
+  else if(ev.key==='d'||ev.key==='D')setMode(frame.dataset.m==='detail'?'context':'detail');
+});
+function route(){
+  const m=location.hash.match(/^#entry-(\d+)$/);
+  if(m&&E[+m[1]-1])show(+m[1]-1);else hide();
+}
+addEventListener('hashchange',route);route();
+
+// 사진을 누르면 내가 본 자리로 들어가고, 다시 누르면 맥락으로 돌아온다
+frame.addEventListener('click',ev=>{if(ev.shiftKey)return;setMode(frame.dataset.m==='detail'?'context':'detail')});
+
+/* ============ 커서: 빨간 점 (마우스 기기에서만) ============
+   평소엔 작은 점, 누를 수 있는 것 위에서는 빨간 링으로 커진다 */
+if(matchMedia('(pointer:fine)').matches){
+  const cur=$('cur');document.documentElement.classList.add('cc');
+  addEventListener('pointermove',ev=>{cur.style.transform=`translate(${ev.clientX}px,${ev.clientY}px)`;cur.classList.add('vis')},{passive:true});
+  document.addEventListener('pointerover',ev=>cur.classList.toggle('on',!!ev.target.closest('a,button,[role=button],.frame')));
+  document.addEventListener('mouseout',ev=>{if(!ev.relatedTarget)cur.classList.remove('vis')});
+  addEventListener('blur',()=>cur.classList.remove('vis'));
+  addEventListener('pointerdown',()=>cur.classList.add('down'));
+  addEventListener('pointerup',()=>cur.classList.remove('down'));
+}
+
+/* ============ 6. 개발용: Shift+드래그로 focus 좌표 측정 ============ */
+frame.addEventListener('pointerdown',ev=>{
+  if(!ev.shiftKey||frame.dataset.m!=='context')return;
+  ev.preventDefault();clearTimeout(timer);
+  const r=frame.getBoundingClientRect(),sx=(ev.clientX-r.left)/r.width,sy=(ev.clientY-r.top)/r.height;
+  frame.setPointerCapture(ev.pointerId);drag.hidden=false;drag.b=null;
+  const clamp=v=>Math.max(0,Math.min(1,v));
+  const mv=e2=>{
+    const x=clamp((e2.clientX-r.left)/r.width),y=clamp((e2.clientY-r.top)/r.height);
+    const b={x:Math.min(sx,x),y:Math.min(sy,y),w:Math.abs(x-sx),h:Math.abs(y-sy)};
+    Object.assign(drag.style,{left:b.x*100+'%',top:b.y*100+'%',width:b.w*100+'%',height:b.h*100+'%'});drag.b=b;
+  };
+  const up=()=>{
+    frame.removeEventListener('pointermove',mv);frame.removeEventListener('pointerup',up);
+    if(!drag.b)return;const n=v=>+v.toFixed(3),b=drag.b;
+    $('devCode').textContent=`focus:{x:${n(b.x)},y:${n(b.y)},w:${n(b.w)},h:${n(b.h)}}`;$('dev').hidden=false;
+  };
+  frame.addEventListener('pointermove',mv);frame.addEventListener('pointerup',up);
+});
+$('devCopy').onclick=()=>{
+  navigator.clipboard.writeText($('devCode').textContent).then(()=>{$('devCopy').textContent='복사됨'},()=>{$('devCopy').textContent='직접 선택해 복사하세요'});
+  setTimeout(()=>{$('devCopy').textContent='복사'},1600);
+};
+}
+</script>
+</body>
